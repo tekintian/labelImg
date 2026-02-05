@@ -48,8 +48,18 @@ class StringBundle:
         return cls.__current_locale
 
     def getString(self, stringId):
-        assert(stringId in self.idToMessage), "Missing string id : " + stringId
-        return self.idToMessage[stringId]
+        if stringId in self.idToMessage:
+            return self.idToMessage[stringId]
+        else:
+            # Define essential fallback strings to prevent crashes
+            fallbacks = {
+                'attention': 'Attention',
+                'unsavedChanges': 'You have unsaved changes, proceed anyway?'
+            }
+            if stringId in fallbacks:
+                print(f"Warning: Missing string '{stringId}', using fallback.")
+                return fallbacks[stringId]
+            assert False, "Missing string id : " + stringId
 
     def __createLookupFallbackList(self, localeStr):
         resultPaths = []
@@ -67,16 +77,20 @@ class StringBundle:
     def __loadBundle(self, path):
         PROP_SEPERATOR = '='
         f = QFile(path)
+        print(f"Trying to load bundle from: {path}")
+        print(f"File exists: {f.exists()}")
         if f.exists():
             if f.open(QIODevice.ReadOnly | QFile.Text):
                 text = QTextStream(f)
                 text.setCodec("UTF-8")
+                print(f"Successfully opened file: {path}")
 
             while not text.atEnd():
                 line = ustr(text.readLine())
-                key_value = line.split(PROP_SEPERATOR)
-                key = key_value[0].strip()
-                value = PROP_SEPERATOR.join(key_value[1:]).strip().strip('"')
-                self.idToMessage[key] = value
-
+                if line and not line.startswith('#'):
+                    key_value = line.split(PROP_SEPERATOR)
+                    key = key_value[0].strip()
+                    value = PROP_SEPERATOR.join(key_value[1:]).strip().strip('"')
+                    self.idToMessage[key] = value
+            print(f"Loaded {len(self.idToMessage)} strings")
             f.close()

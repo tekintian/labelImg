@@ -94,6 +94,8 @@ class MainWindow(QMainWindow, WindowMixin):
         savedLocale = settings.get(SETTING_LOCALE, None)
         self.stringBundle = StringBundle.getBundle(savedLocale)
         getStr = lambda strId: self.stringBundle.getString(strId)
+        # Add getStr as a method for consistent usage across all methods
+        self.getStr = getStr
 
         # Save as Pascal voc xml
         self.defaultSaveDir = defaultSaveDir
@@ -1385,8 +1387,8 @@ class MainWindow(QMainWindow, WindowMixin):
 
     def discardChangesDialog(self):
         yes, no = QMessageBox.Yes, QMessageBox.No
-        msg = 'You have unsaved changes, proceed anyway?'
-        return yes == QMessageBox.warning(self, 'Attention', msg, yes | no)
+        msg = self.getStr('unsavedChanges')
+        return yes == QMessageBox.warning(self, self.getStr('attention'), msg, yes | no)
 
     def errorMessage(self, title, message):
         return QMessageBox.critical(self, title,
