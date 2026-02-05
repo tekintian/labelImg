@@ -1,30 +1,48 @@
 #!/bin/sh
 
-brew install python@2
-pip install --upgrade virtualenv 
+# Install Python 3.11 if not already installed
+if ! command -v python3 &> /dev/null; then
+    echo "Python 3 not found. Installing..."
+    brew install python@3.11
+fi
 
-# clonde labelimg source
-rm -rf /tmp/labelImgSetup
-mkdir /tmp/labelImgSetup
-cd /tmp/labelImgSetup
-curl https://codeload.github.com/tzutalin/labelImg/zip/master --output labelImg.zip
-unzip labelImg.zip
-rm labelImg.zip
+# Create virtual environment in current directory
+if [ ! -d ".venv" ]; then
+    echo "Creating virtual environment..."
+    python3 -m venv .venv
+fi
 
-# setup python3 space
-virtualenv --system-site-packages  -p python3 /tmp/labelImgSetup/labelImg-py3
-source /tmp/labelImgSetup/labelImg-py3/bin/activate
-cd labelImg-master
+# Activate virtual environment
+source .venv/bin/activate
 
-# build labelImg app
-pip install py2app
-pip install PyQt5 lxml
+# Install dependencies
+echo "Installing dependencies..."
+pip install --upgrade pip
+pip install PyQt5 lxml py2app
+
+# Compile resources
+echo "Compiling resources..."
 make qt5py3
+
+# Clean previous builds
 rm -rf build dist
-python setup.py py2app -A
-mv "/tmp/labelImgSetup/labelImg-master/dist/labelImg.app" /Applications
-# deactivate python3
+
+# Build app (standalone mode without -A flag)
+echo "Building labelImg.app..."
+python setup.py py2app
+
+# Sign the app
+echo "Signing app..."
+codesign --force --deep -s - dist/labelImg.app
+
+# Install to Applications
+echo "Installing to /Applications..."
+if [ -d "/Applications/labelImg.app" ]; then
+    rm -rf "/Applications/labelImg.app"
+fi
+cp -R "dist/labelImg.app" /Applications/
+
+# Deactivate virtual environment
 deactivate
-cd ../
-rm -rf /tmp/labelImgSetup
-echo 'DONE'
+
+echo "DONE! labelImg.app has been installed to /Applications/"

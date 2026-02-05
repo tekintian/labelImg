@@ -29,8 +29,11 @@ required_packages.append('labelImg')
 
 APP = ['labelImg.py']
 OPTIONS = {
-    'argv_emulation': True,
-    'iconfile': 'resources/icons/app.icns'
+    'argv_emulation': False,
+    'iconfile': 'resources/icons/app.icns',
+    'includes': ['PyQt5.QtCore', 'PyQt5.QtGui', 'PyQt5.QtWidgets', 'lxml', 'lxml.etree'],
+    'packages': ['libs'],
+    'qt_plugins': ['platforms', 'imageformats', 'styles'],
 }
 
 setup(
@@ -59,14 +62,15 @@ setup(
         'Intended Audience :: Developers',
         'License :: OSI Approved :: MIT License',
         'Natural Language :: English',
-        "Programming Language :: Python :: 2",
-        'Programming Language :: Python :: 2.6',
+        'Programming Language :: Python :: 2',
         'Programming Language :: Python :: 2.7',
         'Programming Language :: Python :: 3',
-        'Programming Language :: Python :: 3.3',
-        'Programming Language :: Python :: 3.4',
-        'Programming Language :: Python :: 3.5',
-        'Programming Language :: Python :: 3.6',
+        'Programming Language :: Python :: 3.7',
+        'Programming Language :: Python :: 3.8',
+        'Programming Language :: Python :: 3.9',
+        'Programming Language :: Python :: 3.10',
+        'Programming Language :: Python :: 3.11',
+        'Programming Language :: Python :: 3.12',
     ],
     package_data={'data/predefined_classes.txt': ['data/predefined_classes.txt']},
     options={'py2app': OPTIONS},

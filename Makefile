@@ -21,7 +21,7 @@ qt4py3:
 	pyrcc4 -py3 -o resources.py resources.qrc
 
 qt5py3:
-	pyrcc5 -o resources.py resources.qrc
+	.venv/bin/pyrcc5 -o resources.py resources.qrc
 
 clean:
 	rm -f ~/.labelImgSettings.pkl resources.pyc
