@@ -1,12 +1,12 @@
-# labelImg 依赖项
+# labelImg dependencies
 # Python 3.7+
 
-# PyQt5 - GUI 框架
+# PyQt5 - GUI framework
 PyQt5>=5.15.0
 
-# lxml - XML 处理
+# lxml - XML processing
 lxml>=4.9.0
 
-# PyInstaller - 打包工具（开发时使用）
+# PyInstaller - packaging tool (for development)
 pyinstaller>=6.0.0; platform_system != "Windows"
 pyinstaller>=6.0.0; platform_system == "Windows"

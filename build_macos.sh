@@ -3,6 +3,10 @@
 
 # 清理构建目录
 rm -rf build dist
+rm -rf resources.py
+# 使用虚拟环境中的 pyrcc5 编译资源文件 resources.py  由 resources.qrc 编译而来
+# 包含:图标资源 (png/icns) 和国际化字符串
+.venv/bin/pyrcc5 -o resources.py resources.qrc
 
 # 使用虚拟环境中的 PyInstaller 构建
 # --onefile (-F): 打包成单个可执行文件

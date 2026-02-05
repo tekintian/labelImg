@@ -1,4 +1,5 @@
 #!/bin/bash
+# 构建 macOS 应用程序的脚本 精简版
 # 清理构建目录
 rm -rf build
 rm -rf dist

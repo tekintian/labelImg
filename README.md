@@ -4,7 +4,7 @@
 
 ## 概述
 
-labelImg是一款专为计算机视觉任务设计的图形化图像标注工具。它提供了直观的界面，用于在图像上创建边界框标注，支持Pascal VOC和YOLO等多种标注格式。
+labelImg是一款专为计算机视觉任务设计的图形化图像标注工具。它提供了直观的界面，用于在图像上创建边界框标注，支持Pascal VOC和YOLO等多种标注格式。 该工具基于PyQt构建，易于安装和使用，适用于各种图像标注需求。
 
 ## 功能特点
 
@@ -29,13 +29,13 @@ labelImg是一款专为计算机视觉任务设计的图形化图像标注工具
 
 1. **克隆仓库**：
    ```bash
-   git clone https://github.com/your-repo/labelImg.git
+   git clone https://github.com/tekintian/labelImg.git
    cd labelImg
    ```
 
 2. **安装依赖**：
    ```bash
-   pip install PyQt5
+   pip install -r requirements.txt
    ```
 
 3. **生成资源文件**（如果需要）：
@@ -173,6 +173,11 @@ labelImg/
 
 如有问题、疑问或建议，请在GitHub仓库上打开一个issue。
 
----
+## 定制开发
+
+如果您需要根据特定需求定制开发各类应用或者工具，我们欢迎您联系我们。请通过以下方式联系我们：
+- 邮箱：tekintian@gmail.com
+- Website：https://dev.tekin.cn/
+- QQ：932256355
 
 **愉快标注！** 🎯
