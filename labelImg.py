@@ -90,8 +90,9 @@ class MainWindow(QMainWindow, WindowMixin):
         self.settings.load()
         settings = self.settings
 
-        # Load string bundle for i18n
-        self.stringBundle = StringBundle.getBundle()
+        # Load string bundle for i18n with saved locale
+        savedLocale = settings.get(SETTING_LOCALE, None)
+        self.stringBundle = StringBundle.getBundle(savedLocale)
         getStr = lambda strId: self.stringBundle.getString(strId)
 
         # Save as Pascal voc xml
@@ -233,7 +234,7 @@ class MainWindow(QMainWindow, WindowMixin):
         save = action(getStr('save'), self.saveFile,
                       'Ctrl+S', 'save', getStr('saveDetail'), enabled=False)
 
-        save_format = action('&PascalVOC', self.change_format,
+        save_format = action(getStr('formatPascalVOC'), self.change_format,
                       'Ctrl+', 'format_voc', getStr('changeSaveFormat'), enabled=True)
 
         saveAs = action(getStr('saveAs'), self.saveFileAs,
@@ -263,10 +264,10 @@ class MainWindow(QMainWindow, WindowMixin):
                               'Ctrl+Shift+A', 'expert', getStr('advancedModeDetail'),
                               checkable=True)
 
-        hideAll = action('&Hide\nRectBox', partial(self.togglePolygons, False),
+        hideAll = action(getStr('hideRectBox'), partial(self.togglePolygons, False),
                          'Ctrl+H', 'hide', getStr('hideAllBoxDetail'),
                          enabled=False)
-        showAll = action('&Show\nRectBox', partial(self.togglePolygons, True),
+        showAll = action(getStr('showRectBox'), partial(self.togglePolygons, True),
                          'Ctrl+A', 'hide', getStr('showAllBoxDetail'),
                          enabled=False)
 
@@ -328,7 +329,7 @@ class MainWindow(QMainWindow, WindowMixin):
             self.popLabelListMenu)
 
         # Draw squares/rectangles
-        self.drawSquaresOption = QAction('Draw Squares', self)
+        self.drawSquaresOption = QAction(getStr('drawSquares'), self)
         self.drawSquaresOption.setShortcut('Ctrl+Shift+R')
         self.drawSquaresOption.setCheckable(True)
         self.drawSquaresOption.setChecked(settings.get(SETTING_DRAW_SQUARE, False))
@@ -355,11 +356,12 @@ class MainWindow(QMainWindow, WindowMixin):
                               onShapesPresent=(saveAs, hideAll, showAll))
 
         self.menus = struct(
-            file=self.menu('&File'),
-            edit=self.menu('&Edit'),
-            view=self.menu('&View'),
-            help=self.menu('&Help'),
-            recentFiles=QMenu('Open &Recent'),
+            file=self.menu(getStr('menuFile')),
+            edit=self.menu(getStr('menuEdit')),
+            view=self.menu(getStr('menuView')),
+            help=self.menu(getStr('menuHelp')),
+            language=self.menu(getStr('menuLanguage')),
+            recentFiles=QMenu(getStr('menuOpenRecent')),
             labelList=labelMenu)
 
         # Auto saving : Enable auto saving if pressing next
@@ -390,6 +392,35 @@ class MainWindow(QMainWindow, WindowMixin):
             hideAll, showAll, None,
             zoomIn, zoomOut, zoomOrg, None,
             fitWindow, fitWidth))
+
+        # Language menu
+        langEnglish = QAction(getStr('langEnglish'), self)
+        langEnglish.setCheckable(True)
+        langEnglish.setData('en')
+        langEnglish.triggered.connect(lambda: self.changeLanguage('en'))
+
+        langChineseTraditional = QAction(getStr('langChineseTraditional'), self)
+        langChineseTraditional.setCheckable(True)
+        langChineseTraditional.setData('zh-TW')
+        langChineseTraditional.triggered.connect(lambda: self.changeLanguage('zh-TW'))
+
+        langChineseSimplified = QAction(getStr('langChineseSimplified'), self)
+        langChineseSimplified.setCheckable(True)
+        langChineseSimplified.setData('zh-CN')
+        langChineseSimplified.triggered.connect(lambda: self.changeLanguage('zh-CN'))
+
+        # Set current language as checked based on saved setting
+        currentLocale = settings.get(SETTING_LOCALE, None)
+        if currentLocale is None or currentLocale.startswith('en'):
+            langEnglish.setChecked(True)
+        elif currentLocale.startswith('zh-CN'):
+            langChineseSimplified.setChecked(True)
+        elif currentLocale.startswith('zh-TW'):
+            langChineseTraditional.setChecked(True)
+        else:
+            langEnglish.setChecked(True)
+
+        addActions(self.menus.language, (langEnglish, langChineseTraditional, langChineseSimplified))
 
         self.menus.file.aboutToShow.connect(self.updateFileMenu)
 
@@ -1337,6 +1368,12 @@ class MainWindow(QMainWindow, WindowMixin):
         proc = QProcess()
         proc.startDetached(os.path.abspath(__file__))
 
+    def restartApplication(self):
+        """Restart the application without resetting settings"""
+        self.close()
+        proc = QProcess()
+        proc.startDetached(os.path.abspath(__file__))
+
     def mayContinue(self):
         return not (self.dirty and not self.discardChangesDialog())
 
@@ -1433,6 +1470,28 @@ class MainWindow(QMainWindow, WindowMixin):
     def togglePaintLabelsOption(self):
         for shape in self.canvas.shapes:
             shape.paintLabel = self.displayLabelOption.isChecked()
+
+    def changeLanguage(self, localeStr):
+        """Change the application language"""
+        # Save current settings before changing language
+        self.settings.load()
+        self.settings[SETTING_LOCALE] = localeStr
+        self.settings.save()
+
+        # Reload the string bundle with new locale
+        self.stringBundle = StringBundle.setLocale(localeStr)
+        getStr = lambda strId: self.stringBundle.getString(strId)
+
+        # Show restart dialog
+        reply = QMessageBox.information(
+            self,
+            getStr('languageChangedTitle'),
+            getStr('languageChangedMessage'),
+            QMessageBox.Ok
+        )
+
+        # Restart the application without resetting settings
+        self.restartApplication()
 
     def toogleDrawSquare(self):
         self.canvas.setDrawingShapeToSquare(self.drawSquaresOption.isChecked())

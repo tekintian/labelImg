@@ -20,6 +20,8 @@ DEFAULT_LOCALE = locale.getlocale()[0] if locale.getlocale() and len(locale.getl
 class StringBundle:
 
     __create_key = object()
+    __instance = None
+    __current_locale = DEFAULT_LOCALE
 
     def __init__(self, create_key, localeStr):
         assert(create_key == StringBundle.__create_key), "StringBundle must be created using StringBundle.getBundle"
@@ -29,8 +31,21 @@ class StringBundle:
             self.__loadBundle(path)
 
     @classmethod
-    def getBundle(cls, localeStr=DEFAULT_LOCALE):
-        return StringBundle(cls.__create_key, localeStr)
+    def getBundle(cls, localeStr=None):
+        if localeStr is None:
+            localeStr = cls.__current_locale
+        bundle = StringBundle(cls.__create_key, localeStr)
+        cls.__instance = bundle
+        return bundle
+
+    @classmethod
+    def setLocale(cls, localeStr):
+        cls.__current_locale = localeStr
+        return cls.getBundle(localeStr)
+
+    @classmethod
+    def getCurrentLocale(cls):
+        return cls.__current_locale
 
     def getString(self, stringId):
         assert(stringId in self.idToMessage), "Missing string id : " + stringId
