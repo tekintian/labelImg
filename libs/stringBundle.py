@@ -27,7 +27,6 @@ class StringBundle:
         assert(create_key == StringBundle.__create_key), "StringBundle must be created using StringBundle.getBundle"
         self.idToMessage = {}
         paths = self.__createLookupFallbackList(localeStr)
-        print(f"Loading string bundles from: {paths}")
         for path in paths:
             self.__loadBundle(path)
 
@@ -78,16 +77,12 @@ class StringBundle:
     def __loadBundle(self, path):
         PROP_SEPERATOR = '='
         f = QFile(path)
-        print(f"Trying to load bundle from: {path}")
         if f.exists():
             if f.open(QIODevice.ReadOnly | QFile.Text):
                 text = QTextStream(f)
                 text.setCodec("UTF-8")
-                print(f"Successfully opened file: {path}")
-                line_count = 0
                 while not text.atEnd():
                     line = ustr(text.readLine())
-                    line_count += 1
                     if line and not line.startswith('#'):
                         # Handle lines with multiple '=' signs correctly
                         if PROP_SEPERATOR in line:
@@ -95,18 +90,6 @@ class StringBundle:
                             key = key.strip()
                             value = value.strip().strip('"')
                             self.idToMessage[key] = value
-                            # Debug specific keys we're interested in
-                            if key in ['attention', 'unsavedChanges']:
-                                print(f"  -> Loaded key '{key}' with value '{value}'")
-                print(f"  -> Processed {line_count} lines, {len(self.idToMessage)} total strings")
-                # Check if specific keys are in the dictionary
-                for key in ['attention', 'unsavedChanges']:
-                    if key in self.idToMessage:
-                        print(f"  -> Key '{key}' is present: {self.idToMessage[key]}")
-                    else:
-                        print(f"  -> Key '{key}' is NOT present")
                 f.close()
             else:
                 print(f"Failed to open file: {path}")
-        else:
-            print(f"File does not exist: {path}")
