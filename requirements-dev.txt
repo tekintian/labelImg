@@ -1,0 +1,8 @@
+# 开发和构建依赖
+-r requirements.txt
+
+# py2app - macOS 打包工具（备选方案）
+py2app>=0.28
+
+# 构建时可能需要的额外依赖
+setuptools>=65.0

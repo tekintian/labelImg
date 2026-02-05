@@ -127,7 +127,8 @@ class Shape(object):
                         self.label = ""
                     if(min_y < MIN_Y_LABEL):
                         min_y += MIN_Y_LABEL
-                    painter.drawText(min_x, min_y, self.label)
+                    text_pos = QPointF(min_x, min_y)
+                    painter.drawText(text_pos, self.label)
 
             if self.fill:
                 color = self.select_fill_color if self.selected else self.fill_color
@@ -145,7 +146,8 @@ class Shape(object):
         else:
             self.vertex_fill_color = Shape.vertex_fill_color
         if shape == self.P_SQUARE:
-            path.addRect(point.x() - d / 2, point.y() - d / 2, d, d)
+            rect = QRectF(point.x() - d / 2, point.y() - d / 2, d, d)
+            path.addRect(rect)
         elif shape == self.P_ROUND:
             path.addEllipse(point, d / 2.0, d / 2.0)
         else:

@@ -23,7 +23,7 @@ CURSOR_GRAB = Qt.OpenHandCursor
 
 class Canvas(QWidget):
     zoomRequest = pyqtSignal(int)
-    scrollRequest = pyqtSignal(int, int)
+    scrollRequest = pyqtSignal(float, int)
     newShape = pyqtSignal()
     selectionChanged = pyqtSignal(bool)
     shapeMoved = pyqtSignal()
@@ -451,12 +451,15 @@ class Canvas(QWidget):
             p.setPen(self.drawingRectColor)
             brush = QBrush(Qt.BDiagPattern)
             p.setBrush(brush)
-            p.drawRect(leftTop.x(), leftTop.y(), rectWidth, rectHeight)
+            rect = QRectF(leftTop.x(), leftTop.y(), rectWidth, rectHeight)
+            p.drawRect(rect)
 
         if self.drawing() and not self.prevPoint.isNull() and not self.outOfPixmap(self.prevPoint):
             p.setPen(QColor(0, 0, 0))
-            p.drawLine(self.prevPoint.x(), 0, self.prevPoint.x(), self.pixmap.height())
-            p.drawLine(0, self.prevPoint.y(), self.pixmap.width(), self.prevPoint.y())
+            line1 = QLineF(self.prevPoint.x(), 0, self.prevPoint.x(), self.pixmap.height())
+            line2 = QLineF(0, self.prevPoint.y(), self.pixmap.width(), self.prevPoint.y())
+            p.drawLine(line1)
+            p.drawLine(line2)
 
         self.setAutoFillBackground(True)
         if self.verified:
