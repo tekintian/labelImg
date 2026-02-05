@@ -20,7 +20,7 @@ if [ -d "dist/labelImg.app" ]; then
     # 创建 DMG 文件
     echo "Creating DMG..."
     APP_NAME="labelImg"
-    VERSION=$(python -c "import sys; sys.path.insert(0, '.'); from libs.version import __version__; print(__version__)" || echo "1.8.0")
+    VERSION=$(python -c "import sys; sys.path.insert(0, '.'); from libs.version import __version__; print(__version__)" || echo "2.0.0")
     DMG_NAME="${APP_NAME}-${VERSION}.dmg"
 
     # 创建临时 DMG 目录

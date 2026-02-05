@@ -90,8 +90,8 @@ if sys.platform == 'darwin':
         info_plist={
             'CFBundleName': 'labelImg',
             'CFBundleDisplayName': 'labelImg',
-            'CFBundleVersion': '1.8.1',
-            'CFBundleShortVersionString': '1.8.1',
+            'CFBundleVersion': '2.0.0',
+            'CFBundleShortVersionString': '2.0.0',
             'NSHighResolutionCapable': 'True',
             'NSRequiresAquaSystemAppearance': 'False',
         },
